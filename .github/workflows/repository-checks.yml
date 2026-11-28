@@ -1,0 +1,76 @@
+name: Repository checks
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Each tool is a release binary, pinned by its version and SHA-256.
+      - name: Install Gitleaks and actionlint
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          cd "$RUNNER_TEMP"
+
+          gitleaks_archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${gitleaks_archive}"
+          echo "${GITLEAKS_SHA256}  ${gitleaks_archive}" | sha256sum --check
+          tar -xzf "$gitleaks_archive" -C "$bin" gitleaks
+
+          actionlint_archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${actionlint_archive}"
+          echo "${ACTIONLINT_SHA256}  ${actionlint_archive}" | sha256sum --check
+          tar -xzf "$actionlint_archive" -C "$bin" actionlint
+
+          echo "$bin" >> "$GITHUB_PATH"
+
+      # A pull request scans its own commits (base..head), and a push to main
+      # scans the pushed commits (before..after). When the base commit is not
+      # in the clone (a zero SHA for a new branch, or a force push), the scan
+      # reads the full history that the head reaches.
+      - name: Gitleaks
+        env:
+          GITLEAKS_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GITLEAKS_HEAD: ${{ github.event.pull_request.head.sha || github.event.after }}
+        run: |
+          log_opts="$GITLEAKS_BASE..$GITLEAKS_HEAD"
+          if ! git cat-file -e "$GITLEAKS_BASE^{commit}" 2>/dev/null; then
+            log_opts="$GITLEAKS_HEAD"
+          fi
+          echo "Gitleaks: --log-opts=$log_opts"
+
+          # The repository is public, so --redact keeps each secret out of the log.
+          gitleaks git --no-banner --redact --verbose --log-opts="$log_opts" .
+
+      - name: Markdown lint
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          globs: '**/*.md'
+
+      - name: actionlint
+        run: actionlint

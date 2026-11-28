@@ -53,15 +53,15 @@ The code expires after 5 minutes. The CLI keeps its refresh token in the credent
 
 ## Commands
 
-| Command                                                              | Result                                                                                         |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `agentgolf login`                                                    | Sign in and save the login.                                                                    |
-| `agentgolf logout`                                                   | Remove the saved login.                                                                        |
-| `agentgolf harness setup <claude-code\|codex\|omp>`                  | Create a personal publishing key and write the settings of the harness.                        |
-| `agentgolf attribute <session-id> <pull-request-url>`                | Link one agent session to one GitHub pull request.                                             |
-| `agentgolf attribution evidence --session <uuid>`                    | Show the attribution records of one session.                                                   |
-| `agentgolf attribution evidence --pull-request <url>`                | Show the attribution records of one pull request.                                              |
-| `agentgolf attribution repositories`                                 | List the repositories that attribution covers in your workspace.                               |
+| Command                                                              | Result                                                                                              |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `agentgolf login`                                                    | Sign in and save the login.                                                                         |
+| `agentgolf logout`                                                   | Remove the saved login.                                                                             |
+| `agentgolf harness setup <claude-code\|codex\|omp>`                  | Create a personal publishing key and write the settings of the harness.                             |
+| `agentgolf attribute <session-id> <pull-request-url>`                | Link one agent session to one GitHub pull request.                                                  |
+| `agentgolf attribution evidence --session <uuid>`                    | Show the attribution records of one session.                                                        |
+| `agentgolf attribution evidence --pull-request <url>`                | Show the attribution records of one pull request.                                                   |
+| `agentgolf attribution repositories`                                 | List the repositories that attribution covers in your workspace.                                    |
 | `agentgolf attribution audit --since <time> --before <time>`         | Compare automatic links with manual links and pull-request authors. Times are UTC `YYYYMMDDHHmmss`. |
 
 `agentgolf harness setup` flags:

@@ -1,0 +1,5 @@
+# README.md is customer-facing copy that keeps each paragraph on one line,
+# and a table row cannot wrap. Wrapping the copy would edit text that this
+# repository does not own, so line length is not checked.
+config:
+  MD013: false
