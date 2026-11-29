@@ -1,0 +1,50 @@
+# Scans the full Git history for secrets once a week, on demand, and when a
+# pull request or a push to main changes .gitleaks.toml or the gitleaks pin
+# in .github/actions/setup-gitleaks/action.yml. The Gitleaks step of
+# repository-checks.yml scans a commit range in most runs, so this scan checks
+# each commit that HEAD reaches with the pinned rules.
+name: gitleaks-history
+
+on:
+  schedule:
+    # Each Monday at 06:17 UTC.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .gitleaks.toml
+      - .github/actions/setup-gitleaks/action.yml
+  push:
+    branches:
+      - main
+    paths:
+      - .gitleaks.toml
+      - .github/actions/setup-gitleaks/action.yml
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks-history:
+    name: gitleaks-history
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # gitleaks scans every commit that HEAD reaches, so the job needs the full history.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-gitleaks
+
+      # gitleaks reads .gitleaks.toml when the file exists, and its default
+      # rules when not. The repository is public, so --redact keeps each
+      # secret out of the log.
+      - name: Gitleaks
+        run: gitleaks git --no-banner --redact --verbose --log-opts=HEAD .
