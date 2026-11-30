@@ -1,0 +1,4 @@
+title = "Agent Golf cli gitleaks"
+
+[extend]
+useDefault = true
