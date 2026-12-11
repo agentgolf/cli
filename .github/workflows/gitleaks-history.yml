@@ -45,6 +45,9 @@ jobs:
 
       # gitleaks reads .gitleaks.toml when the file exists, and its default
       # rules when not. The repository is public, so --redact keeps each
-      # secret out of the log.
+      # secret out of the log. git log prints no diff for a merge commit by
+      # default. --diff-merges=first-parent prints the diff of each merge
+      # commit against its first parent, so the scan also reads the lines that
+      # only a merge commit adds.
       - name: Gitleaks
-        run: gitleaks git --no-banner --redact --verbose --log-opts=HEAD .
+        run: gitleaks git --no-banner --redact --verbose --log-opts="--diff-merges=first-parent HEAD" .
