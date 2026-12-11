@@ -74,12 +74,15 @@ jobs:
               log_opts="$GITLEAKS_BASE..$GITLEAKS_HEAD"
             fi
           fi
-          echo "Gitleaks: --log-opts=$log_opts"
+          echo "Gitleaks: --log-opts=--diff-merges=first-parent $log_opts"
 
           # gitleaks reads .gitleaks.toml when the file exists, and its default
           # rules when not. The repository is public, so --redact keeps each
-          # secret out of the log.
-          gitleaks git --no-banner --redact --verbose --log-opts="$log_opts" .
+          # secret out of the log. git log prints no diff for a merge commit by
+          # default. --diff-merges=first-parent prints the diff of each merge
+          # commit against its first parent, so the scan also reads the lines
+          # that only a merge commit adds.
+          gitleaks git --no-banner --redact --verbose --log-opts="--diff-merges=first-parent $log_opts" .
 
       - name: Markdown lint
         uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
